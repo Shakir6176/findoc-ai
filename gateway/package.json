@@ -1,0 +1,17 @@
+{
+  "name": "findoc-gateway",
+  "version": "1.0.0",
+  "description": "Node.js API gateway for FinDoc AI: rate limits, upload checks, serves the React UI",
+  "main": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "express": "4.22.3",
+    "express-rate-limit": "7.5.0",
+    "multer": "2.5.0"
+  }
+}
+    

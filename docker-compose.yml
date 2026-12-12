@@ -25,5 +25,17 @@ services:
       db:
         condition: service_healthy
 
+  web:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    environment:
+      AI_SERVICE_URL: http://ai-service:8000
+      ASK_PER_MINUTE: "4"
+    ports:
+      - "3000:3000"
+    depends_on:
+      - ai-service
+
 volumes:
   pgdata:

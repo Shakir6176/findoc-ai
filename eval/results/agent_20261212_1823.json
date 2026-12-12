@@ -1,0 +1,119 @@
+{
+  "summary": {
+    "endpoint": "/agent/ask",
+    "questions": 5,
+    "overall_correct": "80% (4/5)",
+    "fact_correct": "80% (4/5)",
+    "calc_correct": "-",
+    "not_found_correct": "-",
+    "refusal_correct": "-",
+    "retrieval_hit_rate": "80% (4/5)",
+    "errors": 1,
+    "latency_p50_ms": 104698
+  },
+  "rows": [
+    {
+      "id": 1,
+      "type": "fact",
+      "question": "What was the net profit in FY2025-26?",
+      "expected": [
+        "826"
+      ],
+      "document": "Sample_Annual_Report_FY26.pdf",
+      "pages": [
+        4,
+        10,
+        2
+      ],
+      "correct": true,
+      "retrieval_hit": true,
+      "answer": "In FY2025-26, the net profit was Rs 826 crore, representing a 31% increase from Rs 629 crore in FY2024-25 (Sample_Annual_Report_FY26.pdf, page 4, page 10).",
+      "error": null,
+      "tools_used": [
+        "search_documents"
+      ],
+      "latency_ms": 105479
+    },
+    {
+      "id": 2,
+      "type": "fact",
+      "question": "What was the AUM at the end of FY2025-26?",
+      "expected": [
+        "18,400",
+        "18400"
+      ],
+      "document": "Sample_Annual_Report_FY26.pdf",
+      "pages": [
+        4,
+        2
+      ],
+      "correct": false,
+      "retrieval_hit": false,
+      "answer": null,
+      "error": "timed out",
+      "tools_used": null,
+      "latency_ms": null
+    },
+    {
+      "id": 3,
+      "type": "fact",
+      "question": "What is the gross NPA?",
+      "expected": [
+        "2.9"
+      ],
+      "document": "Sample_Annual_Report_FY26.pdf",
+      "pages": [
+        4,
+        8
+      ],
+      "correct": true,
+      "retrieval_hit": true,
+      "answer": "For FY2025-26, the overall Gross NPA is 2.9%, down from 3.4% in FY2024-25 (Sample_Annual_Report_FY26.pdf, page 4). By business segment, Gross NPA is 3.8% for Personal loans, 2.9% for Small business loans, and 0.9% for Gold loans (Sample_Annual_Report_FY26.pdf, page 5).",
+      "error": null,
+      "tools_used": [
+        "search_documents"
+      ],
+      "latency_ms": 99413
+    },
+    {
+      "id": 4,
+      "type": "fact",
+      "question": "What is the net NPA?",
+      "expected": [
+        "1.1"
+      ],
+      "document": "Sample_Annual_Report_FY26.pdf",
+      "pages": [
+        4
+      ],
+      "correct": true,
+      "retrieval_hit": true,
+      "answer": "For FY2025-26, the net NPA was 1.1%, down from 1.4% in FY2024-25, representing an improvement of 0.3 percentage points (Sample_Annual_Report_FY26.pdf, page 4).",
+      "error": null,
+      "tools_used": [
+        "search_documents"
+      ],
+      "latency_ms": 104698
+    },
+    {
+      "id": 5,
+      "type": "fact",
+      "question": "Who is the Managing Director and CEO?",
+      "expected": [
+        "Priya Natarajan"
+      ],
+      "document": "Sample_Annual_Report_FY26.pdf",
+      "pages": [
+        3
+      ],
+      "correct": true,
+      "retrieval_hit": true,
+      "answer": "The Managing Director and CEO is Priya Natarajan (Sample_Annual_Report_FY26.pdf, page 3).",
+      "error": null,
+      "tools_used": [
+        "search_documents"
+      ],
+      "latency_ms": 62075
+    }
+  ]
+}

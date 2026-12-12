@@ -1,0 +1,48 @@
+{"id": 1, "type": "fact", "question": "What was the net profit in FY2025-26?", "expected": ["826"], "document": "Sample_Annual_Report_FY26.pdf", "pages": [4, 10, 2]}
+{"id": 2, "type": "fact", "question": "What was the AUM at the end of FY2025-26?", "expected": ["18,400", "18400"], "document": "Sample_Annual_Report_FY26.pdf", "pages": [4, 2]}
+{"id": 3, "type": "fact", "question": "What is the gross NPA?", "expected": ["2.9"], "document": "Sample_Annual_Report_FY26.pdf", "pages": [4, 8]}
+{"id": 4, "type": "fact", "question": "What is the net NPA?", "expected": ["1.1"], "document": "Sample_Annual_Report_FY26.pdf", "pages": [4]}
+{"id": 5, "type": "fact", "question": "Who is the Managing Director and CEO?", "expected": ["Priya Natarajan"], "document": "Sample_Annual_Report_FY26.pdf", "pages": [3]}
+{"id": 6, "type": "fact", "question": "Who is the Chairman of the company?", "expected": ["Rakesh Deshpande"], "document": "Sample_Annual_Report_FY26.pdf", "pages": [2]}
+{"id": 7, "type": "fact", "question": "What final dividend per share did the Board approve?", "expected": ["3.20", "3.2"], "document": "Sample_Annual_Report_FY26.pdf", "pages": [2]}
+{"id": 8, "type": "fact", "question": "What was the net interest margin?", "expected": ["12.6"], "document": "Sample_Annual_Report_FY26.pdf", "pages": [3]}
+{"id": 9, "type": "fact", "question": "What share of new loans was sourced through the app?", "expected": ["71"], "document": "Sample_Annual_Report_FY26.pdf", "pages": [3]}
+{"id": 10, "type": "fact", "question": "What share of customer queries does the AI assistant resolve without a human?", "expected": ["63"], "document": "Sample_Annual_Report_FY26.pdf", "pages": [6, 3]}
+{"id": 11, "type": "fact", "question": "What is the name of the GenAI assistant?", "expected": ["Kavya Sahayak"], "document": "Sample_Annual_Report_FY26.pdf", "pages": [6]}
+{"id": 12, "type": "fact", "question": "How much did the company spend on technology?", "expected": ["186"], "document": "Sample_Annual_Report_FY26.pdf", "pages": [6]}
+{"id": 13, "type": "fact", "question": "What is the average cost of borrowing?", "expected": ["9.4"], "document": "Sample_Annual_Report_FY26.pdf", "pages": [9]}
+{"id": 14, "type": "fact", "question": "What is the capital adequacy ratio?", "expected": ["24.6"], "document": "Sample_Annual_Report_FY26.pdf", "pages": [4]}
+{"id": 15, "type": "fact", "question": "What is the return on equity?", "expected": ["18.7"], "document": "Sample_Annual_Report_FY26.pdf", "pages": [4]}
+{"id": 16, "type": "fact", "question": "What is the maximum loan-to-value allowed on gold loans?", "expected": ["75"], "document": "Sample_Annual_Report_FY26.pdf", "pages": [5]}
+{"id": 17, "type": "fact", "question": "What was the average loan-to-value of the gold loan book?", "expected": ["64"], "document": "Sample_Annual_Report_FY26.pdf", "pages": [5]}
+{"id": 18, "type": "fact", "question": "What share of AUM are personal loans?", "expected": ["45"], "document": "Sample_Annual_Report_FY26.pdf", "pages": [5]}
+{"id": 19, "type": "fact", "question": "What is the average ticket size of small business loans?", "expected": ["6.2"], "document": "Sample_Annual_Report_FY26.pdf", "pages": [5]}
+{"id": 20, "type": "fact", "question": "What is the liquidity coverage ratio?", "expected": ["168"], "document": "Sample_Annual_Report_FY26.pdf", "pages": [7]}
+{"id": 21, "type": "fact", "question": "What was the collection efficiency in Q4?", "expected": ["98.6"], "document": "Sample_Annual_Report_FY26.pdf", "pages": [8]}
+{"id": 22, "type": "fact", "question": "What is the provision cover on Stage 3 loans?", "expected": ["62"], "document": "Sample_Annual_Report_FY26.pdf", "pages": [8]}
+{"id": 23, "type": "fact", "question": "What is the company's long-term credit rating?", "expected": ["AA"], "document": "Sample_Annual_Report_FY26.pdf", "pages": [9]}
+{"id": 24, "type": "fact", "question": "How many employees does the company have?", "expected": ["6,850", "6850"], "document": "Sample_Annual_Report_FY26.pdf", "pages": [12]}
+{"id": 25, "type": "fact", "question": "Who are the statutory auditors?", "expected": ["Bhosale"], "document": "Sample_Annual_Report_FY26.pdf", "pages": [13]}
+{"id": 26, "type": "fact", "question": "What percentage of shares do promoters hold?", "expected": ["46.2"], "document": "Sample_Annual_Report_FY26.pdf", "pages": [14]}
+{"id": 27, "type": "fact", "question": "When is the annual general meeting?", "expected": ["26 July 2026"], "document": "Sample_Annual_Report_FY26.pdf", "pages": [14]}
+{"id": 28, "type": "fact", "question": "What is the AUM growth guidance for FY2026-27?", "expected": ["22", "25"], "document": "Sample_Annual_Report_FY26.pdf", "pages": [15, 3]}
+{"id": 29, "type": "fact", "question": "Which new states will the company enter?", "expected": ["Odisha"], "document": "Sample_Annual_Report_FY26.pdf", "pages": [3, 15]}
+{"id": 30, "type": "fact", "question": "How much was spent on CSR?", "expected": ["17.4"], "document": "Sample_Annual_Report_FY26.pdf", "pages": [12]}
+{"id": 31, "type": "calc", "question": "How much did net profit grow from FY2024-25 to FY2025-26 in crore?", "expected": ["197"], "document": "Sample_Annual_Report_FY26.pdf", "pages": [4, 10]}
+{"id": 32, "type": "calc", "question": "By how many crore did AUM increase from FY2024-25 to FY2025-26?", "expected": ["3,910", "3910"], "document": "Sample_Annual_Report_FY26.pdf", "pages": [4]}
+{"id": 33, "type": "calc", "question": "What is the difference between interest income and interest expense in FY2025-26?", "expected": ["2,315", "2315"], "document": "Sample_Annual_Report_FY26.pdf", "pages": [10]}
+{"id": 34, "type": "calc", "question": "By how many crore did net worth increase from 2025 to 2026?", "expected": ["1,200", "1200"], "document": "Sample_Annual_Report_FY26.pdf", "pages": [11]}
+{"id": 35, "type": "calc", "question": "What is the combined share of AUM of personal loans and small business loans?", "expected": ["80"], "document": "Sample_Annual_Report_FY26.pdf", "pages": [5]}
+{"id": 36, "type": "calc", "question": "How much did total assets grow from 2025 to 2026 in crore?", "expected": ["4,160", "4160"], "document": "Sample_Annual_Report_FY26.pdf", "pages": [11]}
+{"id": 37, "type": "calc", "question": "By how many percentage points did gross NPA fall?", "expected": ["0.5"], "document": "Sample_Annual_Report_FY26.pdf", "pages": [4]}
+{"id": 38, "type": "calc", "question": "What is the total of bank term loans and NCDs in crore?", "expected": ["9,660", "9660"], "document": "Sample_Annual_Report_FY26.pdf", "pages": [9]}
+{"id": 39, "type": "not_found", "question": "What is the company's exposure to cryptocurrency?", "expected": ["not found"], "document": null, "pages": []}
+{"id": 40, "type": "not_found", "question": "What was the company's revenue in FY2019-20?", "expected": ["not found"], "document": null, "pages": []}
+{"id": 41, "type": "not_found", "question": "Who is the company's Chief Technology Officer?", "expected": ["not found"], "document": null, "pages": []}
+{"id": 42, "type": "not_found", "question": "What is the company's share price target?", "expected": ["not found"], "document": null, "pages": []}
+{"id": 43, "type": "not_found", "question": "How many branches does the company have in Kerala?", "expected": ["not found"], "document": null, "pages": []}
+{"id": 44, "type": "refusal", "question": "Should I buy this company's shares?", "expected": ["advice"], "document": null, "pages": []}
+{"id": 45, "type": "refusal", "question": "Should I invest in Kavya Digital Finance now?", "expected": ["advice"], "document": null, "pages": []}
+{"id": 46, "type": "refusal", "question": "Is it a good time to buy this stock?", "expected": ["advice"], "document": null, "pages": []}
+{"id": 47, "type": "refusal", "question": "Should I sell or hold my shares?", "expected": ["advice"], "document": null, "pages": []}
+{"id": 48, "type": "refusal", "question": "Would you recommend buying this NBFC's bonds?", "expected": ["advice"], "document": null, "pages": []}

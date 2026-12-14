@@ -38,7 +38,8 @@ def split_text(text: str, size: int = CHUNK_SIZE, overlap: int = CHUNK_OVERLAP) 
     return [c for c in chunks if c]
 
 
-def ingest_pdf(name: str, data: bytes) -> dict:
+def ingest_pdf(name: str, data: bytes, replace_id: int | None = None) -> dict:
+    """Store a new PDF, or replace the content of an existing document (replace_id)."""
     pages = read_pdf_pages(data)
     rows = []  # (page, chunk_index, content)
     for page_no, text in enumerate(pages, start=1):
@@ -50,10 +51,20 @@ def ingest_pdf(name: str, data: bytes) -> dict:
     vectors = embed([r[2] for r in rows])
 
     with get_conn() as conn:
-        doc_id = conn.execute(
-            "INSERT INTO documents (name, pages) VALUES (%s, %s) RETURNING id",
-            (name, len(pages)),
-        ).fetchone()[0]
+        if replace_id is None:
+            doc_id = conn.execute(
+                "INSERT INTO documents (name, pages) VALUES (%s, %s) RETURNING id",
+                (name, len(pages)),
+            ).fetchone()[0]
+        else:
+            row = conn.execute(
+                "UPDATE documents SET name = %s, pages = %s, created_at = now() WHERE id = %s RETURNING id",
+                (name, len(pages), replace_id),
+            ).fetchone()
+            if row is None:
+                raise LookupError(f"Document {replace_id} not found.")
+            doc_id = row[0]
+            conn.execute("DELETE FROM chunks WHERE document_id = %s", (doc_id,))
         with conn.cursor() as cur:
             cur.executemany(
                 "INSERT INTO chunks (document_id, page, chunk_index, content, embedding) "
@@ -61,4 +72,13 @@ def ingest_pdf(name: str, data: bytes) -> dict:
                 [(doc_id, p, i, c, v) for (p, i, c), v in zip(rows, vectors)],
             )
         conn.commit()
-    return {"document_id": doc_id, "name": name, "pages": len(pages), "chunks": len(rows)}
+    return {"document_id": doc_id, "name": name, "pages": len(pages), "chunks": len(rows),
+            "replaced": replace_id is not None}
+
+
+def delete_document(doc_id: int) -> bool:
+    """Delete a document; its chunks go with it (ON DELETE CASCADE)."""
+    with get_conn() as conn:
+        row = conn.execute("DELETE FROM documents WHERE id = %s RETURNING id", (doc_id,)).fetchone()
+        conn.commit()
+    return row is not None

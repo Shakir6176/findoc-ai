@@ -5,12 +5,12 @@ from fastapi import FastAPI, File, HTTPException, UploadFile
 from pydantic import BaseModel
 
 from .db import get_conn, init_db
-from .ingest import ingest_pdf
+from .ingest import delete_document, ingest_pdf
 from .llm import chat
 from .retrieval import hybrid_search
 from .agent import run_agent
 
-app = FastAPI(title="FinDoc AI", version="0.1.0")
+app = FastAPI(title="FinDoc AI", version="0.2.0")
 
 SYSTEM_PROMPT = """You answer questions about financial documents.
 Rules:
@@ -47,6 +47,30 @@ async def ingest(file: UploadFile = File(...)):
         raise HTTPException(422, str(e))
 
 
+@app.put("/documents/{doc_id}")
+async def replace_document(doc_id: int, file: UploadFile = File(...)):
+    """Replace a document with a new PDF: old chunks are removed, the new file is indexed."""
+    if not file.filename.lower().endswith(".pdf"):
+        raise HTTPException(400, "Please upload a PDF file.")
+    with get_conn() as conn:  # check first, so no embedding quota is spent on a missing id
+        if conn.execute("SELECT 1 FROM documents WHERE id = %s", (doc_id,)).fetchone() is None:
+            raise HTTPException(404, f"Document {doc_id} not found.")
+    data = await file.read()
+    try:
+        return ingest_pdf(file.filename, data, replace_id=doc_id)
+    except LookupError as e:
+        raise HTTPException(404, str(e))
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+
+
+@app.delete("/documents/{doc_id}")
+def remove_document(doc_id: int):
+    if not delete_document(doc_id):
+        raise HTTPException(404, f"Document {doc_id} not found.")
+    return {"deleted": doc_id}
+
+
 @app.get("/documents")
 def list_documents():
     with get_conn() as conn:
@@ -55,16 +79,6 @@ def list_documents():
             "LEFT JOIN chunks c ON c.document_id = d.id GROUP BY d.id ORDER BY d.id"
         ).fetchall()
     return [{"id": r[0], "name": r[1], "pages": r[2], "chunks": r[3]} for r in rows]
-
-
-
-@app.post("/agent/ask")
-def agent_ask(req: AskRequest):
-    """Week 2: LangGraph agent with search + calculator tools, guardrail and grounding check."""
-    start = time.perf_counter()
-    result = run_agent(req.question)
-    result["latency_ms"] = round((time.perf_counter() - start) * 1000)
-    return result
 
 
 @app.post("/ask")
@@ -88,3 +102,12 @@ def ask(req: AskRequest):
         "usage": usage,
         "latency_ms": round((time.perf_counter() - start) * 1000),
     }
+
+
+@app.post("/agent/ask")
+def agent_ask(req: AskRequest):
+    """LangGraph agent with search + calculator tools, guardrail and grounding check."""
+    start = time.perf_counter()
+    result = run_agent(req.question)
+    result["latency_ms"] = round((time.perf_counter() - start) * 1000)
+    return result

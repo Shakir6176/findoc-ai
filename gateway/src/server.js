@@ -68,7 +68,8 @@ const upload = multer({
       : cb(new Error("Only PDF files are allowed.")),
 });
 
-app.post("/api/ingest", uploadLimit, (req, res) => {
+// check the upload, then send the PDF on to the AI service
+function sendPdf(req, res, url, method) {
   upload.single("file")(req, res, (err) => {
     if (err) {
       const msg = err.code === "LIMIT_FILE_SIZE" ? `PDF must be under ${MAX_MB} MB.` : err.message;
@@ -77,17 +78,32 @@ app.post("/api/ingest", uploadLimit, (req, res) => {
     if (!req.file) return res.status(400).json({ error: "Please choose a PDF file." });
     const form = new FormData();
     form.append("file", new Blob([req.file.buffer], { type: "application/pdf" }), req.file.originalname);
-    forward(res, `${AI_URL}/ingest`, { method: "POST", body: form });
+    forward(res, url, { method, body: form });
   });
-});
+}
 
+const validId = (req, res, next) =>
+  /^\d+$/.test(req.params.id) ? next() : res.status(400).json({ error: "Invalid document id." });
+
+// upload a new document
+app.post("/api/ingest", uploadLimit, (req, res) => sendPdf(req, res, `${AI_URL}/ingest`, "POST"));
+
+// replace a document with a new version of the PDF
+app.put("/api/documents/:id", uploadLimit, validId, (req, res) =>
+  sendPdf(req, res, `${AI_URL}/documents/${req.params.id}`, "PUT"));
+
+// delete a document and all its chunks
+app.delete("/api/documents/:id", validId, (req, res) =>
+  forward(res, `${AI_URL}/documents/${req.params.id}`, { method: "DELETE" }));
+
+// ask a question (agent mode or basic RAG)
 app.post("/api/ask", askLimit, (req, res) => {
   const question = String(req.body?.question || "").trim();
   if (question.length < 3 || question.length > 500) {
     return res.status(400).json({ error: "Question must be 3 to 500 characters." });
   }
-  const path = req.body?.mode === "basic" ? "/ask" : "/agent/ask";
-  forward(res, `${AI_URL}${path}`, {
+  const route = req.body?.mode === "basic" ? "/ask" : "/agent/ask";
+  forward(res, `${AI_URL}${route}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ question }),

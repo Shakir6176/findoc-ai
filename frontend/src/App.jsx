@@ -1,4 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import Assistant from "./Assistant.jsx";
+import Library from "./Library.jsx";
+import "./Library.css";
+import { CountUp, Particles, Sparkles, Spotlight, TypeText, tiltProps } from "./Effects.jsx";
 
 const EXAMPLES = [
   { icon: "₹", text: "What was the net profit in FY2025-26?" },
@@ -14,11 +18,33 @@ async function api(path, options) {
   return data;
 }
 
+function MiniOrb({ thinking }) {
+  return (
+    <div className={`mini-orb ${thinking ? "thinking" : ""}`} aria-hidden="true">
+      <span className="mini-core" />
+    </div>
+  );
+}
+
+const TrashIcon = () => (
+  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6" />
+  </svg>
+);
+const ReplaceIcon = () => (
+  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5" />
+  </svg>
+);
+
 function Typing() {
   return (
-    <div className="msg bot typing" aria-label="Thinking">
-      <span /><span /><span />
-      <em>Searching documents and checking the answer…</em>
+    <div className="msg bot">
+      <MiniOrb thinking />
+      <div className="typing">
+        <span /><span /><span />
+        <em>Searching documents and checking the answer…</em>
+      </div>
     </div>
   );
 }
@@ -32,6 +58,11 @@ export default function App() {
   const [chat, setChat] = useState([]);
   const [asking, setAsking] = useState(false);
   const [toast, setToast] = useState(null);
+  const [burst, setBurst] = useState(false);
+  const [answered, setAnswered] = useState(0);
+  const [confirmId, setConfirmId] = useState(null);
+  const [busyId, setBusyId] = useState(null);
+  const [view, setView] = useState("ask");
   const fileRef = useRef(null);
   const listRef = useRef(null);
 
@@ -47,6 +78,9 @@ export default function App() {
     return () => clearTimeout(t);
   }, [toast]);
 
+  const totalPages = docs.reduce((s, d) => s + (d.pages || 0), 0);
+  const totalChunks = docs.reduce((s, d) => s + (d.chunks || 0), 0);
+
   async function upload(file) {
     if (!file) return;
     setUploading(true);
@@ -56,11 +90,43 @@ export default function App() {
       const res = await api("/ingest", { method: "POST", body: form });
       await loadDocs();
       setToast({ ok: true, text: `${res.name} added · ${res.pages} pages` });
+      setBurst(true);
+      setTimeout(() => setBurst(false), 1200);
     } catch (err) {
       setToast({ ok: false, text: err.message });
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = "";
+    }
+  }
+
+  async function removeDoc(doc) {
+    setConfirmId(null);
+    setBusyId(doc.id);
+    try {
+      await api(`/documents/${doc.id}`, { method: "DELETE" });
+      await loadDocs();
+      setToast({ ok: true, text: `${doc.name} deleted` });
+    } catch (err) {
+      setToast({ ok: false, text: err.message });
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function replaceDoc(doc, file) {
+    if (!file) return;
+    setBusyId(doc.id);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const res = await api(`/documents/${doc.id}`, { method: "PUT", body: form });
+      await loadDocs();
+      setToast({ ok: true, text: `${doc.name} updated → ${res.name} · ${res.pages} pages` });
+    } catch (err) {
+      setToast({ ok: false, text: err.message });
+    } finally {
+      setBusyId(null);
     }
   }
 
@@ -76,13 +142,16 @@ export default function App() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question: q, mode }),
       });
-      setChat((c) => [...c, { role: "bot", ...res }]);
+      setChat((c) => [...c, { role: "bot", fresh: true, ...res }]);
+      setAnswered((n) => n + 1);
     } catch (err) {
       setChat((c) => [...c, { role: "bot", answer: err.message, failed: true }]);
     } finally {
       setAsking(false);
     }
   }
+
+  const settle = (i) => setChat((c) => c.map((m, j) => (j === i ? { ...m, fresh: false } : m)));
 
   const onDrop = (e) => {
     e.preventDefault();
@@ -94,15 +163,17 @@ export default function App() {
     <div className="layout">
       <div className="glow glow-a" />
       <div className="glow glow-b" />
+      <Particles />
+      <Spotlight />
 
       <aside className="sidebar">
-        <div className="brand">
+        <a className="brand" href="#" title="Back to home">
           <div className="logo">F</div>
           <div>
             <h1>FinDoc <span>AI</span></h1>
             <p>Answers from your financial PDFs, with page citations</p>
           </div>
-        </div>
+        </a>
 
         <label
           className={`dropzone ${dragging ? "drag" : ""} ${uploading ? "busy" : ""}`}
@@ -115,18 +186,52 @@ export default function App() {
           <div className="drop-icon">{uploading ? <span className="spinner" /> : "⇪"}</div>
           <strong>{uploading ? "Reading PDF…" : "Upload a PDF"}</strong>
           <small>{uploading ? "Chunking and embedding pages" : "Drag & drop or click · max 10 MB"}</small>
+          {uploading && <span className="progress" />}
+          {burst && <Sparkles />}
         </label>
+
+        <div className="stats">
+          <div><strong><CountUp value={docs.length} /></strong><span>docs</span></div>
+          <div><strong><CountUp value={totalPages} /></strong><span>pages</span></div>
+          <div><strong><CountUp value={totalChunks} /></strong><span>chunks</span></div>
+          <div><strong><CountUp value={answered} /></strong><span>answers</span></div>
+        </div>
 
         <h2>Documents <span className="count">{docs.length}</span></h2>
         {docs.length === 0 && <p className="muted">No documents yet. Upload one to start.</p>}
         <ul className="docs">
           {docs.map((d, i) => (
-            <li key={d.id} style={{ animationDelay: `${i * 60}ms` }}>
+            <li key={d.id} style={{ animationDelay: `${i * 60}ms` }} className={busyId === d.id ? "busy" : ""}>
               <div className="doc-icon">PDF</div>
               <div>
-                <span className="doc-name">{d.name}</span>
-                <span className="muted">{d.pages} pages · {d.chunks} chunks</span>
+                <span className="doc-name" title={d.name}>{d.name}</span>
+                <span className="muted">
+                  {busyId === d.id ? "Updating…" : `${d.pages} pages · ${d.chunks} chunks`}
+                </span>
               </div>
+              {busyId === d.id ? (
+                <span className="spinner" />
+              ) : confirmId === d.id ? (
+                <div className="confirm">
+                  <span>Delete?</span>
+                  <button className="yes" onClick={() => removeDoc(d)}>Yes</button>
+                  <button onClick={() => setConfirmId(null)}>No</button>
+                </div>
+              ) : (
+                <>
+                  <span className="ready" title="Indexed" />
+                  <div className="doc-actions">
+                    <label className="icon-btn" title="Replace with a new version of this PDF">
+                      <ReplaceIcon />
+                      <input type="file" accept="application/pdf" hidden
+                             onChange={(e) => { replaceDoc(d, e.target.files?.[0]); e.target.value = ""; }} />
+                    </label>
+                    <button className="icon-btn danger" title="Delete this document" onClick={() => setConfirmId(d.id)}>
+                      <TrashIcon />
+                    </button>
+                  </div>
+                </>
+              )}
             </li>
           ))}
         </ul>
@@ -143,22 +248,46 @@ export default function App() {
             : "Hybrid search (vector + keyword) and one LLM call with citations."}
         </p>
 
+        <div className="pipeline">
+          {["Question", "Guardrail", "Search", "Calculate", "Check", "Answer"].map((s, i) => (
+            <span key={s} style={{ animationDelay: `${i * 0.35}s` }}>{s}</span>
+          ))}
+        </div>
+
         <div className="stack">
           {["FastAPI", "LangGraph", "pgvector", "Node.js", "React", "Docker"].map((t) => <span key={t}>{t}</span>)}
         </div>
       </aside>
 
       <main className="chat">
+        <div className="view-tabs">
+          <button className={view === "ask" ? "on" : ""} onClick={() => setView("ask")}>💬 Ask</button>
+          <button className={view === "library" ? "on" : ""} onClick={() => setView("library")}>☁ Library</button>
+        </div>
+
+        {view === "library" ? (
+          <Library
+            docs={docs}
+            reload={loadDocs}
+            notify={setToast}
+            busyId={busyId}
+            onDelete={removeDoc}
+            onReplace={replaceDoc}
+            onAsk={(d) => { setView("ask"); setQuestion(`What are the key numbers in ${d.name}?`); }}
+          />
+        ) : (
+        <>
         <div className="messages" ref={listRef}>
           {chat.length === 0 && (
             <div className="hero">
+              <Assistant hasDocs={docs.length > 0} />
               <div className="hero-badge">RAG · Agents · Guardrails</div>
               <h2>Ask anything about your <span className="grad">financial documents</span></h2>
               <p>Every answer is grounded in your PDFs and shows the exact pages it came from.</p>
               <div className="examples">
                 {EXAMPLES.map((ex, i) => (
                   <button key={ex.text} className="example" style={{ animationDelay: `${150 + i * 80}ms` }}
-                          onClick={() => ask(ex.text)}>
+                          onClick={() => ask(ex.text)} {...tiltProps(8)}>
                     <span className="ex-icon">{ex.icon}</span>
                     {ex.text}
                   </button>
@@ -172,10 +301,10 @@ export default function App() {
               <div key={i} className="msg user">{m.text}</div>
             ) : (
               <div key={i} className={`msg bot ${m.failed ? "failed" : ""}`}>
-                <div className="avatar">AI</div>
+                <MiniOrb />
                 <div className="body">
-                  <p>{m.answer}</p>
-                  {m.tools_used?.length > 0 && (
+                  <p>{m.fresh ? <TypeText text={m.answer} onDone={() => settle(i)} /> : m.answer}</p>
+                  {!m.fresh && m.tools_used?.length > 0 && (
                     <div className="tools">
                       {m.tools_used.map((t, j) => (
                         <span key={j} className="tag" style={{ animationDelay: `${j * 90}ms` }}>
@@ -184,7 +313,7 @@ export default function App() {
                       ))}
                     </div>
                   )}
-                  {m.sources?.length > 0 && (
+                  {!m.fresh && m.sources?.length > 0 && (
                     <details>
                       <summary>
                         Sources
@@ -200,7 +329,9 @@ export default function App() {
                       ))}
                     </details>
                   )}
-                  {m.latency_ms != null && <span className="muted small">{(m.latency_ms / 1000).toFixed(1)} s</span>}
+                  {!m.fresh && m.latency_ms != null && (
+                    <span className="muted small">{(m.latency_ms / 1000).toFixed(1)} s</span>
+                  )}
                 </div>
               </div>
             )
@@ -219,6 +350,8 @@ export default function App() {
             <span>Ask</span> ➜
           </button>
         </form>
+        </>
+        )}
       </main>
 
       {toast && <div className={`toast ${toast.ok ? "ok" : "bad"}`}>{toast.text}</div>}

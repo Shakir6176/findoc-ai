@@ -14,6 +14,7 @@ const AI_URL = process.env.AI_SERVICE_URL || "http://localhost:8000";
 const MAX_MB = 10;
 
 const app = express();
+app.set("trust proxy", 1);
 app.use(express.json({ limit: "20kb" }));
 
 // ---------- rate limits ----------

@@ -1,6 +1,6 @@
 # FinDoc AI
 
-🔗 **Live demo:** http://13.211.202.97 (upload a financial PDF and ask a question)
+🔗 **Live demo:** https://findoc-shakir.duckdns.org/#app (upload a financial PDF and ask a question)
 
 Ask questions about financial PDFs (annual reports, fund factsheets) and get answers with **page citations**, from a **LangGraph agent** that searches, calculates and checks its own answers.
 

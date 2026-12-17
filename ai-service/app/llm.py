@@ -3,7 +3,8 @@ from openai import OpenAI
 
 from .config import CHAT_MODEL, EMBED_DIM, EMBED_MODEL, LLM_API_KEY, LLM_BASE_URL
 
-_client = OpenAI(api_key=LLM_API_KEY, base_url=LLM_BASE_URL) if LLM_API_KEY else None
+# retry busy/limited Gemini calls (503/429) a few times, and never hang longer than 60 s per call
+_client = OpenAI(api_key=LLM_API_KEY, base_url=LLM_BASE_URL, max_retries=4, timeout=60) if LLM_API_KEY else None
 
 
 def client() -> OpenAI:

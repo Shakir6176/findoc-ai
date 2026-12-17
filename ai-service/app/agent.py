@@ -146,18 +146,22 @@ def grounding_check(state: AgentState) -> dict:
     if not draft or not state["sources"] or NOT_FOUND.lower() in draft.lower():
         return {"final": NOT_FOUND}
     evidence = "\n\n".join(f"({s['document']}, page {s['page']}) {s['text']}" for s in state["sources"][:8])
-    verdict = client().chat.completions.create(
-        model=CHAT_MODEL,
-        temperature=0,
-        messages=[
-            {"role": "system", "content": "You check answers. Reply with only YES or NO."},
-            {"role": "user", "content": (
-                f"Evidence:\n{evidence}\n\nAnswer:\n{draft}\n\n"
-                "Is every fact and number in the answer supported by the evidence "
-                "(calculations from evidence numbers count as supported)?"
-            )},
-        ],
-    ).choices[0].message.content or ""
+    try:
+        verdict = client().chat.completions.create(
+            model=CHAT_MODEL,
+            temperature=0,
+            messages=[
+                {"role": "system", "content": "You check answers. Reply with only YES or NO."},
+                {"role": "user", "content": (
+                    f"Evidence:\n{evidence}\n\nAnswer:\n{draft}\n\n"
+                    "Is every fact and number in the answer supported by the evidence "
+                    "(calculations from evidence numbers count as supported)?"
+                )},
+            ],
+        ).choices[0].message.content or ""
+    except Exception:
+        # Gemini busy or rate-limited: keep the cited answer, but say it was not double-checked
+        return {"final": draft + "\n\n(Answer check skipped: the AI service was busy.)"}
     return {"final": draft if verdict.strip().upper().startswith("YES") else NOT_FOUND}
 
 
